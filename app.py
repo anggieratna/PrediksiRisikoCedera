@@ -10,6 +10,12 @@ st.set_page_config(
 )
 
 
+def html(teks: str) -> str:
+    """Hapus indentasi dan baris kosong agar Markdown tidak
+    menganggap HTML sebagai code block."""
+    return "\n".join(b.strip() for b in teks.splitlines() if b.strip())
+
+
 # --------------------------------------------------------------
 # Memuat model
 # Model Decision Tree ini dilatih tanpa scaler
@@ -51,7 +57,7 @@ if (
 
 
 # --------------------------------------------------------------
-# Tampilan aplikasi
+# Tampilan aplikasi (CSS)
 # --------------------------------------------------------------
 st.markdown("""
 <style>
@@ -72,7 +78,7 @@ st.markdown("""
     --red: #F43F5E;
 }
 
-html, body, .stApp, [class*="css"], button, input, select {
+html, body, .stApp, .stApp p, .stApp label, button, input, select {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
 
@@ -482,7 +488,7 @@ header[data-testid="stHeader"], [data-testid="stToolbar"] {
 # --------------------------------------------------------------
 # Header
 # --------------------------------------------------------------
-st.markdown(f"""
+st.markdown(html(f"""
 <div class="hero">
 <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" fill="none"
 stroke="rgba(255,255,255,0.55)" stroke-width="3" aria-hidden="true">
@@ -508,7 +514,7 @@ stroke="rgba(255,255,255,0.55)" stroke-width="3" aria-hidden="true">
     <span class="tag sun">{len(feature_columns)} variabel input</span>
 </div>
 </div>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------
@@ -639,10 +645,15 @@ with st.form("form_atlet"):
             )
 
     with colC:
-        submit = st.form_submit_button(
-            "⚡ Prediksi Risiko Cedera",
-            use_container_width=True,
-        )
+        label_tombol = "⚡ Prediksi Risiko Cedera"
+        try:
+            # Streamlit versi baru
+            submit = st.form_submit_button(label_tombol, width="stretch")
+        except TypeError:
+            # Streamlit versi lama
+            submit = st.form_submit_button(
+                label_tombol, use_container_width=True
+            )
 
     # ----------------------------------------------------------
     # Nilai awal sebelum tombol prediksi diklik
@@ -694,8 +705,11 @@ with st.form("form_atlet"):
         input_df = pd.DataFrame([data]).reindex(columns=feature_columns)
         hasil = model.predict(input_df)[0]
 
-        # Hasil klasifikasi: 1 = berisiko, selain itu = tidak berisiko
-        berisiko = hasil == 1
+        # Label "berisiko" dibuat fleksibel (angka maupun teks).
+        # Cek model.classes_ untuk memastikan label yang dipakai modelmu.
+        berisiko = str(hasil).strip().lower() in {
+            "1", "1.0", "true", "yes", "high", "injured",
+        }
 
         if berisiko:
             warna = "#F43F5E"
@@ -783,7 +797,7 @@ with st.form("form_atlet"):
     # ----------------------------------------------------------
     with colC:
         st.markdown(
-            f"""
+            html(f"""
 <div class="card res" style="background:linear-gradient(180deg,{tint} 0%,#FFFFFF 62%);">
     <div class="ct">
         <span class="ic" style="background:{warna_soft}">🎯</span>
@@ -822,7 +836,7 @@ with st.form("form_atlet"):
         Prediksi model berdasarkan data yang dimasukkan, bukan diagnosis medis.
     </p>
 </div>
-""",
+"""),
             unsafe_allow_html=True,
         )
 
@@ -831,7 +845,7 @@ with st.form("form_atlet"):
     # ----------------------------------------------------------
     with colB:
         if not sudah:
-            st.markdown("""
+            st.markdown(html("""
 <div class="card warm">
     <div class="ct">
         <span class="ic o">💡</span>
@@ -853,7 +867,7 @@ with st.form("form_atlet"):
         <span>Lihat hasil dan catatan yang muncul.</span>
     </div>
 </div>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
         else:
             if catatan:
@@ -869,7 +883,7 @@ with st.form("form_atlet"):
                 )
 
             st.markdown(
-                f"""
+                html(f"""
 <div class="card warm">
     <div class="ct">
         <span class="ic o">📝</span>
@@ -882,6 +896,6 @@ with st.form("form_atlet"):
         Catatan ini berasal dari aturan sederhana, bukan dari model.
     </p>
 </div>
-""",
+"""),
                 unsafe_allow_html=True,
             )
