@@ -336,7 +336,7 @@ with st.form("form_atlet"):
     warna, warna_soft, tint = "#7C8DB5", "#E8EFFB", "#F6F9FF"
     judul = "Menunggu prediksi"
     sub = "Isi data atlet, lalu klik tombol prediksi."
-    teks_utama, teks_kecil = "–", "Probabilitas cedera"
+    teks_utama, teks_kecil = "–", "Hasil klasifikasi"
     warna_g, isi = "#7C8DB5", 0
     bmi_t = pem_t = lel_t = "–"
 
@@ -387,7 +387,10 @@ with st.form("form_atlet"):
         else:
             isi = 100 if berisiko else 0
             warna_g = warna
-            teks_utama, teks_kecil = ("Ya" if berisiko else "Tidak"), "Hasil klasifikasi"
+                    isi = 100 if berisiko else 0
+        warna_g = warna
+        teks_utama = "BERISIKO" if berisiko else "TIDAK"
+        teks_kecil = "Hasil klasifikasi"
 
         bmi_t = f"{weight / ((height / 100) ** 2):.1f}"
         pem_t = f"{recovery_days:g} hari / minggu"
